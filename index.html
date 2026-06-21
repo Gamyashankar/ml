@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ml_lab / Machine Learning Programs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+<style>
+  :root{
+    --bg:#161A21;
+    --panel:#1D222C;
+    --panel-raised:#232A35;
+    --border:#2C3340;
+    --text:#ECEEF2;
+    --muted:#8D96A6;
+    --faint:#5C6679;
+    --accent:#E0A526;
+    --accent-soft:#3A3120;
+    --ok:#5FB88E;
+    --ok-soft:#1E2C26;
+    --radius:8px;
+    --font-display:'Space Grotesk',sans-serif;
+    --font-body:'Inter',sans-serif;
+    --font-mono:'JetBrains Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--accent-soft);color:var(--accent);}
+  a{color:inherit;}
+
+  .app{
+    display:grid;
+    grid-template-columns:280px 1fr;
+    min-height:100vh;
+  }
+
+  /* ---------- sidebar ---------- */
+  .sidebar{
+    background:var(--panel);
+    border-right:1px solid var(--border);
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+    position:sticky;
+    top:0;
+    align-self:start;
+  }
+  .sidebar-head{
+    padding:20px 18px 14px;
+    border-bottom:1px solid var(--border);
+  }
+  .sidebar-head .label{
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:15px;
+    letter-spacing:.2px;
+  }
+  .sidebar-head .sub{
+    font-size:12px;
+    color:var(--muted);
+    margin-top:3px;
+  }
+  .search-wrap{
+    padding:12px 14px;
+    border-bottom:1px solid var(--border);
+  }
+  .search-wrap input{
+    width:100%;
+    background:var(--bg);
+    border:1px solid var(--border);
+    color:var(--text);
+    font-family:var(--font-body);
+    font-size:13px;
+    padding:8px 10px;
+    border-radius:6px;
+    outline:none;
+  }
+  .search-wrap input::placeholder{color:var(--faint);}
+  .search-wrap input:focus{border-color:var(--accent);}
+
+  .file-list{
+    list-style:none;
+    margin:0;
+    padding:8px;
+    overflow-y:auto;
+    flex:1;
+  }
+  .file-item{
+    display:flex;
+    align-items:baseline;
+    gap:9px;
+    width:100%;
+    text-align:left;
+    background:none;
+    border:none;
+    border-left:2px solid transparent;
+    color:var(--muted);
+    font-family:var(--font-body);
+    padding:9px 10px;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:13.5px;
+  }
+  .file-item:hover{background:var(--panel-raised);color:var(--text);}
+  .file-item.active{
+    background:var(--panel-raised);
+    border-left-color:var(--accent);
+    color:var(--text);
+  }
+  .file-item .num{
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--faint);
+    flex-shrink:0;
+  }
+  .file-item.active .num{color:var(--accent);}
+  .file-item .name{flex:1;line-height:1.3;}
+  .empty-msg{
+    color:var(--faint);
+    font-size:13px;
+    padding:14px 10px;
+  }
+
+  /* ---------- main / editor ---------- */
+  .editor{display:flex;flex-direction:column;min-width:0;}
+  .breadcrumb{
+    padding:16px 28px 0;
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--faint);
+  }
+  .breadcrumb .file{color:var(--text);}
+  .editor-head{
+    padding:6px 28px 18px;
+    border-bottom:1px solid var(--border);
+  }
+  .editor-head h1{
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:22px;
+    margin:6px 0 8px;
+  }
+  .editor-head p{
+    font-size:14px;
+    color:var(--muted);
+    margin:0;
+    max-width:64ch;
+    line-height:1.55;
+  }
+
+  .snippet-block{
+    padding:24px 28px;
+    border-bottom:1px solid var(--border);
+  }
+  .snippet-block:last-child{border-bottom:none;}
+  .snippet-label{
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--accent);
+    margin-bottom:10px;
+  }
+
+  .code-panel{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    overflow:hidden;
+  }
+  .code-toolbar{
+    display:flex;
+    justify-content:flex-end;
+    gap:8px;
+    padding:8px 10px;
+    border-bottom:1px solid var(--border);
+  }
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background:var(--panel-raised);
+    border:1px solid var(--border);
+    color:var(--muted);
+    font-family:var(--font-body);
+    font-size:12px;
+    font-weight:500;
+    padding:6px 10px;
+    border-radius:6px;
+    cursor:pointer;
+  }
+  .btn:hover{color:var(--text);border-color:var(--faint);}
+  .btn.copied{color:var(--ok);border-color:var(--ok);background:var(--ok-soft);}
+
+  .code-body{
+    display:flex;
+    max-height:560px;
+    overflow:auto;
+    font-family:var(--font-mono);
+    font-size:13px;
+    line-height:1.65;
+  }
+  .gutter{
+    flex:0 0 auto;
+    padding:14px 12px;
+    text-align:right;
+    color:var(--faint);
+    user-select:none;
+    white-space:pre;
+    border-right:1px solid var(--border);
+  }
+  pre.code{
+    flex:1;
+    margin:0;
+    padding:14px 18px;
+    white-space:pre;
+    overflow-x:auto;
+  }
+  code.hljs{background:transparent;color:var(--text);}
+
+  .hljs-keyword,.hljs-built_in{color:#7FB3E0;}
+  .hljs-string{color:#9CCB8E;}
+  .hljs-comment{color:var(--faint);font-style:italic;}
+  .hljs-number,.hljs-literal{color:#D89B7A;}
+  .hljs-title,.hljs-title.function_,.hljs-title.class_{color:var(--accent);}
+  .hljs-params{color:var(--text);}
+  .hljs-meta{color:#B79CD8;}
+  .hljs-attr{color:#7FB3E0;}
+
+  footer.note{
+    padding:18px 28px 40px;
+    font-size:12px;
+    color:var(--faint);
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width:820px){
+    .app{grid-template-columns:1fr;}
+    .sidebar{
+      position:static;
+      min-height:0;
+      border-right:none;
+      border-bottom:1px solid var(--border);
+    }
+    .file-list{
+      display:flex;
+      overflow-x:auto;
+      padding:10px;
+      gap:6px;
+    }
+    .file-item{flex:0 0 auto;border-left:none;border-bottom:2px solid transparent;}
+    .file-item.active{border-bottom-color:var(--accent);}
+    .editor-head,.snippet-block,.breadcrumb{padding-left:18px;padding-right:18px;}
+    .code-body{max-height:420px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <div class="label">ml_lab/</div>
+      <div class="sub">10 programs · click to view</div>
+    </div>
+    <div class="search-wrap">
+      <input id="searchInput" type="text" placeholder="Filter programs…">
+    </div>
+    <ul class="file-list" id="fileList"></ul>
+  </aside>
+
+  <main class="editor">
+    <div class="breadcrumb" id="breadcrumb"></div>
+    <div class="editor-head">
+      <h1 id="progTitle"></h1>
+      <p id="progBlurb"></p>
+    </div>
+    <div id="snippetContainer"></div>
+    <footer class="note">Code reproduced as provided — review before running, some programs depend on external files (train.csv) or internet access (dataset downloads).</footer>
+  </main>
+</div>
+
+<!-- raw code storage, not rendered -->
+<div hidden id="rawStore">
+<textarea id="ta-p1">import pandas as pd, matplotlib.pyplot as plt, seaborn as sns
+from sklearn.datasets import fetch_california_housing
+
+df = pd.DataFrame(fetch_california_housing().data, columns=fetch_california_housing().feature_names)
+df['target'] = fetch_california_housing().target
+
+for f in df:
+    plt.figure(figsize=(10,3))
+    plt.subplot(121)
+    sns.histplot(df[f], kde=True)
+    plt.subplot(122)
+    sns.boxplot(x=df[f])
+    plt.show()
+
+print("outliners")
+for f in df:
+    q1, q3 = df[f].quantile([.25,.75])
+    iqr = q3 - q1
+    print(f, ((df[f] < q1-1.5*iqr) | (df[f] > q3+1.5*iqr)).sum())</textarea>
+
+<textarea id="ta-p2">import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.datasets import fetch_california_housing
+
+data = fetch_california_housing()
+df = pd.DataFrame(data.data, columns=data.feature_names)
+df['target'] = data.target
+
+plt.figure(figsize=(10,8))
+sns.heatmap(df.corr(), annot=True, cmap='coolwarm', fmt='.2f')
+plt.show()
+
+sns.pairplot(df[['MedInc', 'AveRooms', 'target', 'Population', 'AveOccup']])
+plt.show()</textarea>
+
+<textarea id="ta-p3">import pandas as pd, matplotlib.pyplot as plt, seaborn as sns
+from sklearn.decomposition import PCA
+from sklearn.datasets import load_iris
+
+iris = load_iris()
+df = pd.DataFrame(iris.data, columns=iris.feature_names)
+df['target'] = iris.target
+
+pca = PCA(n_components=2)
+pcs = pca.fit_transform(df.iloc[:,:4])
+pca_df = pd.DataFrame(pcs, columns=['PC1','PC2'])
+pca_df['target'] = df['target']
+
+sns.scatterplot(x='PC1', y='PC2', hue='target', palette='Set1', data=pca_df, s=100)
+plt.title('PCA Iris')
+plt.legend(title='Species', labels=iris.target_names)
+plt.show()</textarea>
+
+<textarea id="ta-p4a">import pandas as pd
+
+pd.DataFrame({
+    'Sky': ['Sunny','Sunny','Overcast','Rain','Rain'],
+    'AirTemp': ['Warm','Warm','Warm','Strong','Cool'],
+    'Humidity': ['Normal','High','Normal','Normal','Normal'],
+    'Wind': ['Strong','Strong','Strong','Strong','Normal'],
+    'PlayTennis': ['No','No','Yes','Yes','Yes']
+}).to_csv('train.csv', index=False)</textarea>
+
+<textarea id="ta-p4b">import pandas as pd
+
+df = pd.read_csv('train.csv')
+X = df.iloc[:, :-1].values
+y = df.iloc[:, -1].values
+
+hypothesis = list(X[0])
+for i in range(1, len(X)):
+    if y[i] == 1:
+        for j in range(len(hypothesis)):
+            if hypothesis[j] != X[i][j]:
+                hypothesis[j] = '?'
+
+print('Learned Hypothesis:')
+print(' - ' + ' AND '.join(str(f) for f in hypothesis))</textarea>
+
+<textarea id="ta-p5">import numpy as np, matplotlib.pyplot as plt
+from sklearn.neighbors import KNeighborsClassifier
+
+np.random.seed(42)
+X_train = np.random.rand(50,1)
+y_train = np.array([1 if x<=0.5 else 2 for x in X_train])
+X_test = np.random.rand(50,1)
+
+plt.figure(figsize=(14,8))
+for i,k in enumerate([1,2,3,4,5,20,30],1):
+    y_pred = KNeighborsClassifier(n_neighbors=k).fit(X_train,y_train).predict(X_test)
+    plt.subplot(2,4,i)
+    plt.scatter(X_train,y_train,c='b',label='Train')
+    plt.scatter(X_test,y_pred,c='r',label=f'k={k}')
+    plt.title(f'KNN k={k}')
+    plt.xlabel('x')
+    plt.ylabel('Class')
+    plt.xlim(0,1); plt.ylim(0,3)
+
+plt.tight_layout()
+plt.show()</textarea>
+
+<textarea id="ta-p6">import numpy as np, matplotlib.pyplot as plt
+from sklearn.datasets import fetch_california_housing
+
+data = fetch_california_housing()
+X, y = data.data[:, 3].reshape(-1,1), data.target
+
+def lwr(X, y, x, t):
+    w = np.exp(-((X.flatten()-x)**2)/(2*t**2))
+    Xa = np.hstack([np.ones((len(X),1)), X])
+    theta = np.linalg.pinv(Xa.T @ np.diag(w) @ Xa) @ (Xa.T @ np.diag(w) @ y)
+    return np.array([1,x]) @ theta
+
+X_test = np.linspace(X.min(), X.max(), 100)
+plt.scatter(X, y, c='b', alpha=0.3)
+
+for t in [0.5,1,2]:
+    plt.plot(X_test, [lwr(X,y,x,t) for x in X_test], label=f'tau={t}')
+
+plt.legend()
+plt.show()</textarea>
+
+<textarea id="ta-p7">import numpy as np, pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.metrics import mean_squared_error
+from sklearn.utils import shuffle
+
+# --- Linear Regression: Boston Housing ---
+boston = pd.read_csv('http://lib.stat.cmu.edu/datasets/boston',
+                     sep=r'\s+', skiprows=22, header=None)
+data = np.hstack([boston.values[::2, :], boston.values[1::2, :2]])
+target = boston.values[1::2, 2]
+X, y = shuffle(data.astype(float), target.astype(float), random_state=42)
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.3, random_state=42)
+lr = LinearRegression().fit(Xtr, ytr)
+print('Linear MSE:', mean_squared_error(yte, lr.predict(Xte)))
+
+# --- Polynomial Regression: Auto MPG ---
+cols = ['mpg','cylinders','displacement','horsepower',
+        'weight','acceleration','year','origin','name']
+url = 'https://archive.ics.uci.edu/ml/machine-learning-databases/auto-mpg/auto-mpg.data'
+mpg = pd.read_csv(url, delim_whitespace=True,
+                   header=None, names=cols).replace('?', np.nan).dropna()
+mpg['horsepower'] = mpg['horsepower'].astype(float)
+Xm, ym = mpg[['weight']], mpg['mpg']
+Xmtr, Xmte, ymtr, ymte = train_test_split(Xm, ym, test_size=0.3, random_state=42)
+poly = PolynomialFeatures(degree=3)
+pm = LinearRegression().fit(poly.fit_transform(Xmtr), ymtr)
+print('Polynomial MSE:', mean_squared_error(ymte, pm.predict(poly.transform(Xmte))))
+
+# --- Plots ---
+plt.figure(figsize=(12, 5))
+plt.subplot(1, 2, 1)
+plt.scatter(yte, lr.predict(Xte), color='blue')
+plt.plot([yte.min(), yte.max()], [yte.min(), yte.max()], 'r')
+plt.title('Linear Regression')
+plt.xlabel('Actual')
+plt.ylabel('Predicted')
+plt.subplot(1, 2, 2)
+plt.scatter(Xmte, ymte, color='blue')
+plt.plot(Xmte, pm.predict(poly.transform(Xmte)), color='red')
+plt.title('Polynomial Regression')
+plt.xlabel('Weight')
+plt.ylabel('MPG')
+plt.tight_layout()
+plt.show()</textarea>
+
+<textarea id="ta-p8">import numpy as np, matplotlib.pyplot as plt
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.metrics import accuracy_score
+
+data = load_breast_cancer()
+Xtr, Xte, ytr, yte = train_test_split(data.data, data.target, test_size=0.3, random_state=42)
+clf = DecisionTreeClassifier(random_state=42).fit(Xtr, ytr)
+print(f'Accuracy: {accuracy_score(yte, clf.predict(Xte))*100:.2f}%')
+
+plt.figure(figsize=(12,8))
+plot_tree(clf, filled=True, feature_names=data.feature_names, class_names=data.target_names, rounded=True)
+plt.title('Decision Tree - Breast Cancer')
+plt.show()
+
+new = np.array([[15.2,20.3,100.1,0.1,0.3,0.2,0.1,0.2,0.3,0.2,0.1,0.4,0.5,0.3,0.1,1.2,1.3,0.7,0.6,1.1,1.1,0.5,0.3,0.1,1.2,1.3,0.5,1.3,1.0,1.5]])
+print('Prediction:', data.target_names[clf.predict(new)][0])</textarea>
+
+<textarea id="ta-p9">import matplotlib.pyplot as plt
+from sklearn import datasets
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import GaussianNB
+from sklearn.decomposition import PCA
+
+faces = datasets.fetch_olivetti_faces(shuffle=True, random_state=42)
+Xtr, Xte, ytr, yte = train_test_split(faces.data, faces.target, test_size=0.2, random_state=42)
+
+nb = GaussianNB().fit(Xtr, ytr)
+print('Accuracy:', nb.score(Xte, yte))
+
+fig, axes = plt.subplots(2,5,figsize=(12,6))
+for i, ax in enumerate(axes.flat):
+    ax.imshow(Xte[i].reshape(64,64), cmap='gray')
+    ax.set_title(f'P:{nb.predict(Xte)[i]} T:{yte[i]}')
+    ax.axis('off')
+plt.show()
+
+pca = PCA(100, whiten=True, random_state=42)
+Xtr_p, Xte_p = pca.fit_transform(Xtr), pca.transform(Xte)
+print('Accuracy (PCA):', GaussianNB().fit(Xtr_p, ytr).score(Xte_p, yte))</textarea>
+
+<textarea id="ta-p10">import matplotlib.pyplot as plt
+from sklearn.datasets import load_breast_cancer
+from sklearn.cluster import KMeans
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+from sklearn.metrics import accuracy_score, confusion_matrix
+
+data = load_breast_cancer()
+X = StandardScaler().fit_transform(data.data)
+
+kmeans = KMeans(n_clusters=2, random_state=42).fit(X)
+y_pred = kmeans.predict(X)
+
+pca = PCA(2).fit(X)
+X_pca, c_pca = pca.transform(X), pca.transform(kmeans.cluster_centers_)
+
+plt.scatter(X_pca[:,0], X_pca[:,1], c=y_pred, cmap='viridis', s=50, alpha=0.7)
+plt.scatter(c_pca[:,0], c_pca[:,1], c='red', s=200, marker='X', label='Centroids')
+plt.title('K-means - Breast Cancer')
+plt.xlabel('PC1')
+plt.ylabel('PC2')
+plt.legend()
+plt.show()
+
+print('Accuracy:', (y_pred == data.target).mean())
+print(f'Clustering Accuracy: {accuracy_score(data.target, y_pred) * 100:.2f}%')
+print(f'Confusion Matrix:\n{confusion_matrix(data.target, y_pred)}')</textarea>
+</div>
+
+<script>
+const PROGRAMS = [
+  {num:'01', id:'p1', title:'Outlier detection', file:'outlier_detection.py',
+   blurb:'Histograms, boxplots and IQR-based outlier counts for every feature in the California Housing dataset.',
+   snippets:[{ta:'ta-p1'}]},
+  {num:'02', id:'p2', title:'Correlation & pairplot', file:'correlation_pairplot.py',
+   blurb:'Correlation heatmap and pairplot across the California Housing dataset features.',
+   snippets:[{ta:'ta-p2'}]},
+  {num:'03', id:'p3', title:'PCA — Iris dataset', file:'pca_iris.py',
+   blurb:'Reduces the Iris features to two principal components and plots them by species.',
+   snippets:[{ta:'ta-p3'}]},
+  {num:'04', id:'p4', title:'Find-S algorithm', file:'find_s.py',
+   blurb:'Builds the PlayTennis training set, then learns the most specific hypothesis consistent with the positive examples.',
+   snippets:[{label:'1. Create train.csv', ta:'ta-p4a'},{label:'2. Run Find-S', ta:'ta-p4b'}]},
+  {num:'05', id:'p5', title:'KNN classifier sweep', file:'knn_sweep.py',
+   blurb:'Trains KNN classifiers across several k values on synthetic 1D data and plots predictions for each.',
+   snippets:[{ta:'ta-p5'}]},
+  {num:'06', id:'p6', title:'Locally weighted regression', file:'locally_weighted_regression.py',
+   blurb:'Fits locally weighted regression curves at different bandwidth (tau) values on housing data.',
+   snippets:[{ta:'ta-p6'}]},
+  {num:'07', id:'p7', title:'Linear & polynomial regression', file:'linear_poly_regression.py',
+   blurb:'Linear regression on the Boston Housing dataset, polynomial regression on Auto MPG, with comparison plots.',
+   snippets:[{ta:'ta-p7'}]},
+  {num:'08', id:'p8', title:'Decision tree classifier', file:'decision_tree.py',
+   blurb:'Trains and visualizes a decision tree on the Breast Cancer dataset, then predicts a new sample.',
+   snippets:[{ta:'ta-p8'}]},
+  {num:'09', id:'p9', title:'Naive Bayes — face recognition', file:'naive_bayes_faces.py',
+   blurb:'Gaussian Naive Bayes classification on the Olivetti Faces dataset, with and without PCA.',
+   snippets:[{ta:'ta-p9'}]},
+  {num:'10', id:'p10', title:'K-means clustering', file:'kmeans_clustering.py',
+   blurb:'Clusters Breast Cancer data into two groups via K-means and checks the result against true labels.',
+   snippets:[{ta:'ta-p10'}]},
+];
+
+let activeId = PROGRAMS[0].id;
+
+function rawCode(taId){
+  return document.getElementById(taId).value.replace(/\s+$/,'');
+}
+
+function buildGutter(lineCount){
+  let s = '';
+  for(let i=1;i<=lineCount;i++) s += i + (i<lineCount?'\n':'');
+  return s;
+}
+
+function renderSidebar(filter){
+  const list = document.getElementById('fileList');
+  list.innerHTML = '';
+  const f = (filter||'').toLowerCase().trim();
+  const items = PROGRAMS.filter(p =>
+    !f || p.title.toLowerCase().includes(f) || p.file.toLowerCase().includes(f)
+  );
+  if(items.length === 0){
+    const li = document.createElement('li');
+    li.className = 'empty-msg';
+    li.textContent = 'No programs match.';
+    list.appendChild(li);
+    return;
+  }
+  items.forEach(p => {
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.className = 'file-item' + (p.id === activeId ? ' active' : '');
+    btn.innerHTML = '<span class="num">'+p.num+'</span><span class="name">'+p.title+'</span>';
+    btn.addEventListener('click', () => { activeId = p.id; render(); });
+    li.appendChild(btn);
+    list.appendChild(li);
+  });
+}
+
+function copyToClipboard(text, btn){
+  navigator.clipboard.writeText(text).then(() => {
+    const original = btn.innerHTML;
+    btn.innerHTML = 'Copied';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.innerHTML = original; btn.classList.remove('copied'); }, 1500);
+  });
+}
+
+function downloadFile(text, filename){
+  const blob = new Blob([text], {type:'text/x-python'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function renderEditor(){
+  const p = PROGRAMS.find(x => x.id === activeId);
+  document.getElementById('breadcrumb').innerHTML = 'ml_lab / <span class="file">'+p.file+'</span>';
+  document.getElementById('progTitle').textContent = p.num + ' — ' + p.title;
+  document.getElementById('progBlurb').textContent = p.blurb;
+
+  const container = document.getElementById('snippetContainer');
+  container.innerHTML = '';
+
+  p.snippets.forEach((snip, idx) => {
+    const code = rawCode(snip.ta);
+    const block = document.createElement('div');
+    block.className = 'snippet-block';
+
+    if(snip.label){
+      const label = document.createElement('div');
+      label.className = 'snippet-label';
+      label.textContent = snip.label;
+      block.appendChild(label);
+    }
+
+    const panel = document.createElement('div');
+    panel.className = 'code-panel';
+
+    const toolbar = document.createElement('div');
+    toolbar.className = 'code-toolbar';
+
+    const dlBtn = document.createElement('button');
+    dlBtn.className = 'btn';
+    dlBtn.textContent = 'Download';
+    const fname = p.snippets.length > 1 ? p.file.replace('.py', '_'+(idx+1)+'.py') : p.file;
+    dlBtn.addEventListener('click', () => downloadFile(code, fname));
+
+    const copyBtn = document.createElement('button');
+    copyBtn.className = 'btn';
+    copyBtn.textContent = 'Copy';
+    copyBtn.addEventListener('click', () => copyToClipboard(code, copyBtn));
+
+    toolbar.appendChild(dlBtn);
+    toolbar.appendChild(copyBtn);
+    panel.appendChild(toolbar);
+
+    const body = document.createElement('div');
+    body.className = 'code-body';
+
+    const gutter = document.createElement('div');
+    gutter.className = 'gutter';
+    gutter.textContent = buildGutter(code.split('\n').length);
+
+    const pre = document.createElement('pre');
+    pre.className = 'code';
+    const codeEl = document.createElement('code');
+    codeEl.className = 'language-python';
+    codeEl.textContent = code;
+    pre.appendChild(codeEl);
+
+    body.appendChild(gutter);
+    body.appendChild(pre);
+    panel.appendChild(body);
+    block.appendChild(panel);
+    container.appendChild(block);
+
+    if(window.hljs) hljs.highlightElement(codeEl);
+  });
+}
+
+function render(){
+  renderSidebar(document.getElementById('searchInput').value);
+  renderEditor();
+}
+
+document.getElementById('searchInput').addEventListener('input', (e) => {
+  renderSidebar(e.target.value);
+});
+
+render();
+</script>
+</body>
+</html>
